@@ -1,0 +1,33 @@
+<%= link_to book_path(book), class: "group block" do %>
+  <div class="bg-white rounded-lg shadow-md overflow-hidden transition-transform duration-200 hover:scale-105 hover:shadow-xl">
+    <div class="aspect-[2/3] bg-gray-200 relative overflow-hidden">
+      <% if book.cover_image_path.present? %>
+        <%= image_tag book.cover_image_path, alt: book.title, class: "w-full h-full object-cover" %>
+      <% else %>
+        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500">
+          <span class="text-white text-4xl font-bold"><%= book.title[0] %></span>
+        </div>
+      <% end %>
+
+      <% if local_assigns[:reading_session] && reading_session.completed? %>
+        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
+          ✓ Gelesen
+        </div>
+      <% end %>
+    </div>
+
+    <div class="p-3">
+      <h3 class="font-semibold text-sm text-gray-800 line-clamp-2 mb-1"><%= book.title %></h3>
+      <p class="text-xs text-gray-600 line-clamp-1"><%= book.author %></p>
+
+      <% if local_assigns[:reading_session] && reading_session.progress_percentage.present? %>
+        <div class="mt-2">
+          <div class="w-full bg-gray-200 rounded-full h-1.5">
+            <div class="bg-blue-600 h-1.5 rounded-full" style="width: <%= reading_session.progress_percentage %>%"></div>
+          </div>
+          <p class="text-xs text-gray-500 mt-1"><%= reading_session.progress_percentage %>% gelesen</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

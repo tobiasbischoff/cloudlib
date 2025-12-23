@@ -1,0 +1,80 @@
+<div class="reader-container flex flex-col h-screen"
+     data-controller="epub-reader"
+     data-epub-reader-url-value="<%= serve_book_path(@book) %>"
+     data-epub-reader-book-id-value="<%= @book.id %>"
+     data-epub-reader-session-id-value="<%= @reading_session.id %>"
+     data-epub-reader-initial-cfi-value="<%= @reading_session.cfi_location %>"
+     data-epub-reader-cached-locations-value="<%= @book.locations_json %>">
+
+  <!-- Reader Header -->
+  <div class="reader-header bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between flex-shrink-0">
+    <%= link_to books_path, class: "text-blue-600 hover:text-blue-800 font-medium flex-shrink-0" do %>
+      ← Bibliothek
+    <% end %>
+
+    <h1 class="text-lg font-semibold text-gray-800 truncate mx-4 flex-1"><%= @book.title %></h1>
+
+    <div class="reader-controls flex items-center gap-2 flex-shrink-0">
+      <button data-action="click->epub-reader#decreaseFontSize"
+              class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded transition text-base"
+              title="Schrift verkleinern">
+        A-
+      </button>
+      <button data-action="click->epub-reader#increaseFontSize"
+              class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded transition text-base"
+              title="Schrift vergrößern">
+        A+
+      </button>
+      <button data-action="click->epub-reader#toggleTheme"
+              class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded transition text-base"
+              title="Dark Mode">
+        🌙
+      </button>
+
+      <div class="border-l border-gray-300 h-8 mx-1"></div>
+
+      <button data-action="click->epub-reader#jumpToBeginning"
+              class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded transition text-base"
+              title="Zum Anfang">
+        ↺
+      </button>
+      <button data-action="click->epub-reader#markAsRead"
+              class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded transition text-base text-green-600"
+              title="Als gelesen markieren">
+        ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- Reader Viewport -->
+  <div class="reader-viewport flex-1 overflow-hidden bg-white"
+       data-epub-reader-target="viewer">
+  </div>
+
+  <!-- Reader Footer -->
+  <div class="reader-footer bg-white border-t border-gray-200 px-4 py-3">
+    <div class="flex items-center justify-between max-w-4xl mx-auto">
+      <button data-action="click->epub-reader#prevPage"
+              class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded transition">
+        ← Zurück
+      </button>
+
+      <div class="flex-1 mx-8">
+        <div class="text-center text-sm font-semibold text-gray-700 mb-2">
+          <span data-epub-reader-target="progressText">0%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+               data-epub-reader-target="progressBar"
+               style="width: <%= @reading_session.progress_percentage || 0 %>%">
+          </div>
+        </div>
+      </div>
+
+      <button data-action="click->epub-reader#nextPage"
+              class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded transition">
+        Weiter →
+      </button>
+    </div>
+  </div>
+</div>

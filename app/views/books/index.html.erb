@@ -1,0 +1,36 @@
+<main class="container mx-auto px-4 py-8">
+  <header class="flex justify-between items-center mb-8">
+    <h1 class="text-4xl font-bold text-gray-800">Meine Bibliothek</h1>
+    <div class="flex items-center gap-4">
+      <%= button_to "↻ Neu scannen", rescan_books_path, method: :post, class: "bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded transition" %>
+      <span class="text-gray-600"><%= Current.user.email_address %></span>
+      <%= link_to "Abmelden", session_path, data: { turbo_method: :delete }, class: "bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" %>
+    </div>
+  </header>
+
+  <% if @currently_reading.any? %>
+    <section class="mb-12">
+      <h2 class="text-2xl font-semibold text-gray-700 mb-4">Weiterlesen</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+        <% @currently_reading.each do |session| %>
+          <%= render "book_card", book: session.book, reading_session: session %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Alle Bücher</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+      <% @books.each do |book| %>
+        <%= render "book_card", book: book, reading_session: @sessions_by_book[book.id] %>
+      <% end %>
+    </div>
+  </section>
+
+  <% if @books.empty? %>
+    <div class="text-center py-12">
+      <p class="text-gray-500 text-lg">Keine Bücher gefunden. Füge EPUB-Dateien zum <code class="bg-gray-200 px-2 py-1 rounded">/books</code> Verzeichnis hinzu.</p>
+    </div>
+  <% end %>
+</main>

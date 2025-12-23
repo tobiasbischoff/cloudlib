@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  book: one
+  cfi_location: MyString
+  progress_percentage: 1
+  last_read_at: 2025-12-22 09:24:38
+  completed: false
+  completed_at: 2025-12-22 09:24:38
+
+two:
+  user: two
+  book: two
+  cfi_location: MyString
+  progress_percentage: 1
+  last_read_at: 2025-12-22 09:24:38
+  completed: false
+  completed_at: 2025-12-22 09:24:38

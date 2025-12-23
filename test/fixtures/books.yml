@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  author: MyString
+  publisher: MyString
+  isbn: MyString
+  description: MyText
+  language: MyString
+  published_date: 2025-12-22
+  file_path: MyString
+  file_hash: MyString
+  file_size: 1
+  cover_image_path: MyString
+  discovered_at: 2025-12-22 09:24:27
+
+two:
+  title: MyString
+  author: MyString
+  publisher: MyString
+  isbn: MyString
+  description: MyText
+  language: MyString
+  published_date: 2025-12-22
+  file_path: MyString
+  file_hash: MyString
+  file_size: 1
+  cover_image_path: MyString
+  discovered_at: 2025-12-22 09:24:27
