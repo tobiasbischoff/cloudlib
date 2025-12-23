@@ -18,7 +18,7 @@ CloudLib is a Rails 8.1 web application for managing and reading EPUB eBooks. It
 
 ### Starting the Server
 
-**Always use rbenv for correct Ruby version:**
+**Local Development:**
 ```bash
 # Initialize rbenv in shell
 eval "$(rbenv init - zsh)"
@@ -31,6 +31,15 @@ eval "$(rbenv init - zsh)" && bin/rails server
 ```
 
 **Important:** The system Ruby (2.6.10) is not compatible. Always initialize rbenv before running Rails commands.
+
+**Docker Development:**
+```bash
+# See DOCKER.md for full guide
+docker-compose up -d
+
+# Access running container
+docker-compose exec web bin/rails console
+```
 
 ### Running Background Jobs
 
@@ -79,6 +88,16 @@ bin/rails runner 'User.create(email_address: "test@example.com", password: "pass
    - Fallback 1: Parse filename for "Author - Title" or "Author, Title" pattern
    - Fallback 2: Extract cover using `rubyzip` directly from ZIP structure
    - Covers extracted from corrupted EPUBs are saved with file hash as filename
+
+5. **Cover Extraction Strategy:**
+   - **Primary:** Use `epub-parser` gem's `@epub.cover_image` method
+   - **Fallback (manual extraction):** Parse `content.opf` file to find cover:
+     - Look for `<item id="cover-image">` or `<item properties="cover-image">`
+     - Alternative: Find `<meta name="cover">` and lookup corresponding item by ID
+     - Last resort: Search for common cover filenames (cover.jpg, Cover.png, etc.)
+     - Final fallback: Use first image file in EPUB
+   - This ensures correct cover extraction even when epub-parser fails or EPUBs have corrupt metadata
+   - Cover files saved to `public/covers/` with SHA256 hash as filename
 
 ### EPUB Reader Architecture
 
@@ -171,12 +190,16 @@ Recurring jobs configured in `config/recurring.yml`.
 
 ## Important Files
 
-- `app/services/book_discovery_service.rb` - EPUB discovery and corrupted file handling
-- `app/services/epub_metadata_extractor.rb` - EPUB metadata parsing
+- `app/services/book_discovery_service.rb` - EPUB discovery, corrupted file handling, and OPF-based cover extraction
+- `app/services/epub_metadata_extractor.rb` - EPUB metadata parsing with fallback cover extraction
 - `app/javascript/controllers/epub_reader_controller.js` - epub.js integration
 - `app/views/layouts/application.html.erb` - Global script tags for epub.js/JSZip
+- `app/views/books/index.html.erb` - Library view with "↻ Neu scannen" button
 - `config/initializers/book_discovery.rb` - Startup scan trigger
 - `config/recurring.yml` - Solid Queue job schedule
+- `Dockerfile` - Production container with ImageMagick for cover processing
+- `docker-compose.yml` - Docker setup with mountable `/books` directory
+- `DOCKER.md` - Complete Docker deployment guide
 
 ## Testing Notes
 
@@ -205,3 +228,34 @@ ReadingSession.create(user: user2, book: book, progress_percentage: 75)
 5. **Typography !important flags:** Using `!important` on color CSS prevents theme override. Only use on layout properties, not colors.
 
 6. **Tailwind CSS changes:** May require clearing `tmp/cache` and `public/assets` to see updates. Server restart alone sometimes insufficient.
+
+7. **Cover extraction uses REXML:** The improved cover extraction parses `content.opf` XML using Ruby's built-in REXML library to find the correct cover image marked in EPUB metadata, rather than just taking the first image.
+
+## Docker Deployment
+
+CloudLib includes full Docker support with a mountable `/books` directory:
+
+```bash
+# Quick start
+docker-compose up -d
+
+# Your EPUB files go in ./books/ and are mounted into container
+mkdir -p books
+cp /path/to/*.epub books/
+
+# Manual book discovery
+docker-compose exec web bin/rails runner "BookDiscoveryJob.perform_now"
+```
+
+**Key Docker details:**
+- Books directory mounted from host: `./books:/rails/books`
+- SQLite database stored inside container (ephemeral by default)
+- ImageMagick included for cover extraction
+- Runs on port 3000 (mapped from internal port 80)
+- See `DOCKER.md` for complete deployment guide
+
+**Production considerations:**
+- Generate proper `SECRET_KEY_BASE` with `bin/rails secret`
+- Optionally add volume for SQLite persistence
+- Use read-only mount for books: `./books:/rails/books:ro`
+- Configure reverse proxy for SSL/TLS
