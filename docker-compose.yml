@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "3000:80"
+    volumes:
+      # Mount external books directory into container
+      - ./books:/rails/books
+    environment:
+      # Generate a secret key base for production
+      # Run: docker-compose run web bin/rails secret
+      # Then set it here or use .env file
+      - RAILS_MASTER_KEY=${RAILS_MASTER_KEY:-}
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE:-please_generate_a_secret_key}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/up"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  # Optional: Uncomment to persist SQLite database across container restarts
+  # db:
